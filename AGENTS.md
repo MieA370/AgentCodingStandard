@@ -1,4 +1,4 @@
-# GUIShell Project Work Specifications
+# Project Work Specifications
 
 ## Mandatory Coding Standards
 
