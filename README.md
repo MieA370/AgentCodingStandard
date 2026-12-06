@@ -1,3 +1,5 @@
+[README.md]EN [README-CN.md]CN
+
 # AgentCodingStandard
 Common specifications that Agents need to follow in programming work and coding standards. The coding standards can be changed according to personal habits and project requirements; you only need to set the file index correctly.
 
