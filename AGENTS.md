@@ -2,27 +2,32 @@
 
 ## Mandatory Coding Standards
 
-**Any development task must first fully read [CODE_STANDARDS.md](CODE_STANDARDS.md) in the root directory of this repository before editing source code.** This index always points to `./CODE_STANDARDS.md` in the current repository. Re-read it for each task, and the current file prevails. The rules for code organization, development phases, testing, and acceptance are subject to that file. See also [Project Directory Specifications](docs/project-structure/PROJECT_LAYOUT.md).
+**Any development task must first fully read [CODE_STANDARDS.md](CODE_STANDARDS.md) in the root directory of this repository before editing source code.** This index always points to `./CODE_STANDARDS.md` in the current repository. Re-read it for each task, and the current file prevails. The rules for code organization, development phases, testing, and acceptance are subject to that file.
+
+## Task-Specific Standards
+
+When a project provides additional standards, list their document paths and applicable tasks or phases in the project's standards index. Before starting an applicable phase, read the relevant documents in full and follow them. Reading these documents is required only for tasks that include the applicable work.
 
 ## Git and Local Writes
 
-- Project work uses only the Git and local write scopes described in this document. The assistant must not add approval thresholds on its own, narrow the deployment scope authorized by the user, or disable official features without authorization. Treating self-added restrictions as project requirements constitutes overreach and delivery acceptance failure.
-- Each branch directory has an independent Git repository. Task changes are committed to the corresponding repository, and only files involved in this task are staged by explicit path. Before committing, use `git diff --cached --name-status` to verify the staged list.
-- Multi-feature development is executed according to Article 15 of [CODE_STANDARDS.md](CODE_STANDARDS.md). After completing each functional module, stage and commit only the changes involved in that module; start writing the next module only after a successful commit. After all functional code is written, conduct testing and acceptance uniformly.
-- Git includes only source code and dependency description or lock files, such as source files under `src/`, runtime configurations accompanying the source code, project compilation manifests and dependency locks, and `VERSION_LOCK.json` and `global.json` in the root directory. README, this document, coding standards, other documentation, non-project referenced resources, build artifacts, caches, and temporary test data must all remain local. If these files appear in the staged list, unstage them before committing.
-- Project files, temporary scripts, build artifacts, caches, and test instances may only be written to directories authorized for this task in the workspace; writing to external directories is prohibited. Shared tools may be read and run from existing system locations; caches and temporary data controllable by this project are centralized in `.dev/` in the current repository.
+- Project work must stay within the Git and local write scopes authorized for the task. The assistant must not add approval thresholds on its own, narrow the deployment scope authorized by the user, or disable official features without authorization. Treating self-added restrictions as project requirements constitutes overreach and delivery acceptance failure.
+- Commit task changes to the repository that owns the affected files. Stage only files involved in the task by explicit path. Before committing, use `git diff --cached --name-status` to verify the staged list.
+- Multi-feature development is executed according to Article 15 of [CODE_STANDARDS.md](CODE_STANDARDS.md). After completing each functional module, stage and commit only the changes involved in that module. Start writing the next module only after a successful commit. After all functional code is written, conduct testing and acceptance uniformly.
+- Each project defines which files belong in Git. Check the staged list against that policy and unstage any files outside its scope before committing.
+- Each project specifies where project files, temporary scripts, build artifacts, caches, and test instances may be written. Keep writes within the locations authorized for the task. Shared tools may be read and run from existing system locations.
 
 ## Testing Operations
 
-1. When verifying button actions and frontend logic, preferentially call the reserved test interfaces directly. When verifying behavior that depends on actual mouse or keyboard input, such as whether keyboard input gets stuck, use ComputerUse operations for acceptance.
-2. Project-level test scripts and tool scripts uniformly use Python/sh, including temporary acceptance scripts written for this task. When writing them, include complete comments according to [CODE_STANDARDS.md](CODE_STANDARDS.md).
+1. Before testing a new version, verify that the running instances and components exercised by the test are the intended versions. If older instances could receive test requests, share the same runtime directory, or otherwise affect the results, stop or isolate those instances according to the project's procedure. Confirm the interference has been removed before testing.
+2. When verifying button actions and frontend logic, preferentially call the reserved test interfaces directly. When verifying behavior that depends on actual mouse or keyboard input, such as whether keyboard input gets stuck, use ComputerUse operations for acceptance.
+3. Follow [CODE_STANDARDS.md](CODE_STANDARDS.md) for the language and commenting requirements of project-level test and tool scripts, including temporary acceptance scripts.
 
 ## Disk Quota
 
-The GUIShell workspace is allowed to occupy **64 GiB (17,179,869,184 bytes)**. The quota is based on the entire `D:/program/GUIShell`, including the main repository, branch repositories, Git objects, source code, resources, dependency caches, build artifacts, and test instances. Newly added branches share this 64 GiB.
+When a project sets a disk quota, it defines the quota, the directory tree to measure, and which files count toward it.
 
-Before each task starts and before task execution is completed, actually check and record the available space of the working directory, the space already occupied by the project, and the allocatable space for the project. Allocatable space is the smaller of the available bytes of the working directory and the remaining bytes of the project quota, with a minimum of zero.
+Before starting and before completing each task in a project with a quota, measure and record the free space on the volume used for the work, the project's measured usage, and the space available to the project. Available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero.
 
-When working on Windows, choose command-line tools in this order: WSL.exe > git bash > powershell
+When working on Windows, choose command-line tools in this order: WSL.exe > git bash > powershell.
 
-When the quota is exceeded, the Agent must clean up redundant files that are confirmed to be regenerable for this task or project, expired builds, temporary scripts, caches, and test files, and then re-test. Before cleaning, verify the absolute paths of targets and file purposes, and retain source code, project documentation, Git history, and user data. If the limit is still exceeded after cleaning generated artifacts, record the remaining occupancy and cleanable items.
+When the quota is exceeded, clean up redundant files confirmed to be regenerable for the task or project, then measure again. Before cleaning, verify the absolute paths and purpose of the files. Preserve source code, project documentation, Git history, and user data. If the project still exceeds the quota, record the remaining usage and any other items that can be cleaned up.
