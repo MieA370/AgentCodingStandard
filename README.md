@@ -21,4 +21,4 @@ Follow the [ACS deployment guide](standards/DEPLOYMENT.md) to install the standa
 
 1. Copy the published files and directories to the project root, excluding `README.md` and `README-CN.md`.
 2. Adapt the [project work specifications](AGENTS.md) and the [standards documents](standards/) to the project.
-3. Fill in each `val` in the [ACS project marker](standards/ACS_PROJECT.json) according to its `description`.
+3. The LLM must determine and write the project values to the [ACS project marker](standards/ACS_PROJECT.json), even without a separate user request. [Marker requirements](AGENTS.md#acs-initialization)

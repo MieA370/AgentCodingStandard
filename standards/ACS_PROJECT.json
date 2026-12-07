@@ -1,10 +1,10 @@
 {
     "ACSSource": {
-        "val": "",
+        "val": "https://github.com/MieA370/AgentCodingStandard",
         "description": "规范来源，填写引用规范的仓库地址"
     },
     "AdoptedRevision": {
-        "val": "",
+        "val": "cd7bd9fc671d8e47c8e1aa06a19fd5721e74ce95",
         "description": "采用的规范版本，填写实际部署的 Git 标签或提交号"
     },
     "DiskQuotaLimitBytes": {

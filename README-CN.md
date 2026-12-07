@@ -21,4 +21,4 @@ ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求
 
 1. 拉取除 `README.md` 和 `README-CN.md` 外的所有发布文件和目录至项目根目录。
 2. 根据实际项目，修改[项目工作规范](AGENTS.md)和 [standards/](standards/) 中的规范子文档，以适配实际的开发项目。
-3. 按[ACS 项目标记文件](standards/ACS_PROJECT.json)各字段的 `description` 填写对应的 `val`。
+3. 即使用户未单独说明，LLM 也必须自行判断并写入 [ACS 项目标记文件](standards/ACS_PROJECT.json)。[标记填写规则](standards/AGENTS-CN.md#acs-初始化)

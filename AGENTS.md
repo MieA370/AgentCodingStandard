@@ -10,6 +10,8 @@ The English and Chinese versions of each standard satisfy the same reading requi
 
 When first adopting ACS, place the standards in the project's `standards/` directory, adapt the root `AGENTS.md` to the project, and fill in each `val` in the [ACS project marker](standards/ACS_PROJECT.json) according to its `description`. Follow the [first deployment instructions](standards/DEPLOYMENT.md#first-deployment) for the file list and setup order.
 
+**The LLM must check the project marker when starting work in an ACS project.** During initial deployment or an update, or when the marker is missing, incomplete, or out of date, the LLM must determine the values and write them to `standards/ACS_PROJECT.json`, even without a separate user request. Use the actual ACS source and adopted revision, repository settings, and project documentation as evidence. Preserve still-valid project settings. Use the defaults described in the marker for values that cannot be established.
+
 ## ACS Deployment and Updates
 
 Follow the [deployment guide](standards/DEPLOYMENT.md) to deploy or update the standards and [verify the result](standards/DEPLOYMENT.md#verify-the-deployment). When updating, preserve project-specific rules and quota settings and update the adopted version in the project marker.
