@@ -1,6 +1,6 @@
 # Project Work Specifications
 
-Store all standards documents in [standards/](standards/) and use this root file as the reading index.
+**ACS** is the standard abbreviation for **AgentCodingStandard**. Store all ACS standards documents in [standards/](standards/) and use this root file as the reading index.
 
 ## Mandatory Coding Standards
 

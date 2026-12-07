@@ -1,7 +1,8 @@
 [EN](README.md) [中文](README-CN.md)
 
-# AgentCodingStandard
-Common specifications that Agents need to follow in programming work and coding standards. The coding standards can be changed according to personal habits and project requirements; you only need to set the file index correctly.
+# AgentCodingStandard (ACS)
+
+ACS provides shared work procedures and coding standards for agents. Adapt the standards to the project's needs and keep the file index up to date.
 
 ## Structure
 

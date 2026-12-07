@@ -1,5 +1,6 @@
-# AgentCodingStandard
-Agent 在编程工作中需要遵循的通用规范与编码规范。编码规范可根据个人习惯和项目需求进行更改；只需正确设置文件索引即可。
+# AgentCodingStandard (ACS)
+
+ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求调整条款，并同步更新文件索引。
 
 ## 目录结构
 
