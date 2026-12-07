@@ -20,20 +20,20 @@ Locate the files and directories for the current task using the project's actual
 
 1. **Scope the task.** Identify affected views and user operations, required existing behavior, and expected results. Treat sample data and text in screenshots as illustrative unless included in the requirements. A design-only task concludes with the design deliverable.
 2. **Define the UI when the design changes.** Record component hierarchy and identity, layout and size behavior, styles, interaction states, motion, and responsiveness. Identify approved values, measured values, and unresolved details. Use the project's format for structured design data and its established validation when applicable.
-3. **Plan implementation and verification.** Trace existing entry points, components, state owners, and service contracts. Map the design to the target framework and document any material differences. Define feature boundaries, performance budgets, and observable acceptance cases before implementation.
-4. **Implement through the normal entry points.** Reuse existing components, themes, commands, and service logic where they support the required behavior. Implement and commit each functional module under Article 15 for multi-feature tasks.
-5. **Build and verify together.** Use the same build and the intended running components for visual, functional, and regression checks. Use existing test interfaces for application logic and actual UI input for input-dependent behavior.
+3. **Plan implementation and verification.** Trace existing entry points, components, state owners, and service contracts. Map the design to the target framework and document any material differences. Define feature boundaries and observable acceptance cases before implementation.
+4. **Implement through the normal entry points.** Reuse existing components, themes, commands, and service logic where they support the required behavior.
+5. **Build and verify together.** Use the same build for visual, functional, and regression checks. Follow the [project testing rules](../AGENTS.md).
 6. **Correct and re-verify.** Record deviations against the design or expected result, correct affected behavior, and verify it again. Report covered scenarios, results, and any unresolved or unverified behavior.
 
 For a localized fix, use the existing design and combine planning steps as appropriate. Keep a reproducible case, the expected behavior, and an affected regression check.
 
 ## Implementation Requirements
 
-- **Components and state.** Keep application assembly, presentation, state ownership, and service calls in their responsible modules. Use public interfaces across module boundaries. Preserve stable identifiers where tests, automation, or component references depend on them.
+- **Components and state.** Assign presentation, state ownership, and service calls to their responsible modules under Articles 10 and 14 of the coding standards. Preserve stable identifiers where tests, automation, or component references depend on them.
 - **Layout and appearance.** Preserve fixed, adaptive, and content-driven sizing according to the design. Use the project's theme and resource mechanisms for adjustable values. Define overflow, scrolling, wrapping, and viewport or window resizing where the feature needs them.
 - **Interaction and async work.** Define relevant normal, loading, empty, failed, and canceled states. Keep focus and feedback consistent with the operation. Account for late responses, cancellation, and cleanup when changing views. Keep blocking work off the UI thread and apply UI updates through the framework's supported mechanism.
 - **Input and accessibility.** Use the platform's standard input and accessibility semantics. Verify applicable keyboard operation, visible focus, control labels, and text scaling. Cover input methods, touch, assistive technology, and localization according to project support.
-- **Performance.** Budget the complete path from user action through data access, state updates, and rendering. Favor implementations that fit the budget and preserve required behavior.
+- **Performance.** Before implementation, budget the path from user action through data access, state updates, and rendering under Article 21 of the coding standards.
 
 ## Acceptance
 
@@ -42,5 +42,5 @@ For a localized fix, use the existing design and combine planning steps as appro
 | Layout and visuals | Compare the running UI with the design at the default and supported boundary sizes. Check relevant breakpoints, display scaling, real content, overflow, and agreed tolerances. |
 | Interaction and motion | Exercise applicable pointer and keyboard paths, focus changes, state transitions, and animation timing. Check that resizing and overlapping content preserve access to affected controls. |
 | Function and regression | Verify the result through the normal user path with representative data. Verify the actual data or service outcome where relevant, along with affected existing behavior. |
-| Performance | Use Articles 21 and 24 of the [coding standards](CODE_STANDARDS.md) for startup, steady-state, and peak-load checks, including the existing five-minute authorization boundary. For a Web scenario, define the navigation or entry event and the point at which the required UI becomes interactive. |
+| Performance | Follow Articles 21 and 24 of the [coding standards](CODE_STANDARDS.md). For a Web scenario, define the navigation or entry event and when the required UI becomes interactive. |
 | Evidence | Record the build, environment, scenario, input, expected result, measured or observed result, and verdict. Identify which sizes, states, and platforms were covered. |

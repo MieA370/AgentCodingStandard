@@ -2,7 +2,7 @@
 
 [中文](standards/AGENTS-CN.md)
 
-**ACS** is the standard abbreviation for **AgentCodingStandard**. Store all ACS standards documents in [standards/](standards/) and use this root file as the reading index.
+**ACS** is the standard abbreviation for **AgentCodingStandard**. Use this file as the reading index and store the referenced standards in [standards/](standards/).
 
 The English and Chinese versions of each standard satisfy the same reading requirement.
 
@@ -23,10 +23,9 @@ Register additional task standards in this table with their reading condition, f
 ## Git and Local Writes
 
 - Project work must stay within the Git and local write scopes authorized for the task. The assistant must not add approval thresholds on its own, narrow the deployment scope authorized by the user, or disable official features without authorization. Treating self-added restrictions as project requirements constitutes overreach and delivery acceptance failure.
-- Commit task changes to the repository that owns the affected files. Stage only files involved in the task by explicit path. Before committing, use `git diff --cached --name-status` to verify the staged list.
-- Multi-feature development is executed according to Article 15 of [CODE_STANDARDS.md](standards/CODE_STANDARDS.md). After completing each functional module, stage and commit only the changes involved in that module. Start writing the next module only after a successful commit. After all functional code is written, conduct testing and acceptance uniformly.
-- Each project defines which files belong in Git. Check the staged list against that policy and unstage any files outside its scope before committing.
-- Each project specifies where project files, temporary scripts, build artifacts, caches, and test instances may be written. Keep writes within the locations authorized for the task. Shared tools may be read and run from existing system locations.
+- Commit task changes to the repository that owns the affected files. Stage only task files allowed by the project's tracking policy, using explicit paths. Before committing, check `git diff --cached --name-status` and unstage any out-of-scope files.
+- Follow Article 15 of the [coding standards](standards/CODE_STANDARDS.md) for per-module commits and acceptance when developing multiple new features.
+- Use project-defined locations for project files, temporary scripts and data, build and release outputs, intermediate files, dependency caches, and test instances. Keep writes within task-authorized paths. Shared tools may be read and run from existing system locations.
 
 ## Testing Operations
 
