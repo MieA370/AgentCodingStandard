@@ -1,0 +1,279 @@
+"""Parse supported source languages into facts for the shared ACS rules."""
+
+from dataclasses import dataclass
+from functools import cache
+from importlib import import_module
+from threading import local
+from typing import Iterator
+
+from tree_sitter import Language, Node, Parser
+
+from facts import BodyPattern, BraceSite, BranchPath, CodeLine, Comment, Function, IfSite, SourceFacts
+
+
+JS_FUNCTIONS = frozenset({
+    "arrow_function", "function_declaration", "function_expression",
+    "generator_function", "generator_function_declaration", "method_definition",
+})
+C_FUNCTIONS = frozenset({"function_definition"})
+JAVA_FUNCTIONS = frozenset({
+    "compact_constructor_declaration", "constructor_declaration", "lambda_expression",
+    "method_declaration",
+})
+BLOCKS = frozenset({"block", "compound_statement", "constructor_body", "statement_block", "try_statement"})
+COMMENTS = frozenset({"block_comment", "comment", "line_comment"})
+OPEN_BRACES = frozenset({"{", "${"})
+
+
+@dataclass(frozen=True)
+class Grammar:
+    """Map a language's grammar to its executable scopes and conditional nodes."""
+
+    module: str
+    scopes: frozenset[str]
+    if_node: str = "if_statement"
+    entry: str = "language"
+
+
+GRAMMARS = {
+    "javascript": Grammar("tree_sitter_javascript", JS_FUNCTIONS),
+    "typescript": Grammar("tree_sitter_typescript", JS_FUNCTIONS, entry="language_typescript"),
+    "tsx": Grammar("tree_sitter_typescript", JS_FUNCTIONS, entry="language_tsx"),
+    "java": Grammar("tree_sitter_java", JAVA_FUNCTIONS),
+    "go": Grammar("tree_sitter_go", frozenset({"func_literal", "function_declaration", "method_declaration"})),
+    "rust": Grammar("tree_sitter_rust", frozenset({"closure_expression", "function_item"}), "if_expression"),
+    "c": Grammar("tree_sitter_c", C_FUNCTIONS),
+    "cpp": Grammar("tree_sitter_cpp", C_FUNCTIONS | {"lambda_expression"}),
+}
+_parser_state = local()
+
+
+@dataclass(frozen=True)
+class Visit:
+    """Carry scope depth, conditional compilation path and enclosing-if state."""
+
+    node: Node
+    depth: int = 0
+    branches: BranchPath = ()
+    inside_if: bool = False
+
+
+@cache
+def _language(grammar: Grammar) -> Language:
+    """Load an installed Tree-sitter grammar on first use."""
+
+    return Language(getattr(import_module(grammar.module), grammar.entry)())
+
+
+def _parser(grammar: Grammar) -> Parser:
+    """Reuse a parser on its owning thread only."""
+
+    parsers = _parser_state.__dict__
+    key = grammar.module + "." + grammar.entry
+    if key not in parsers:
+        parsers[key] = Parser(_language(grammar))
+    return parsers[key]
+
+
+def _position(node: Node) -> tuple[int, int]:
+    """Convert Tree-sitter's zero-based byte point to a one-based location."""
+
+    return node.start_point.row + 1, node.start_point.column + 1
+
+
+def _branch_body(node: Node, alternative: Node | None) -> Iterator[Node]:
+    """Extract source statements after the directive and its condition."""
+
+    condition = node.child_by_field_name("condition") or node.child_by_field_name("name")
+    header_end = (condition or node.children[0]).end_point.row
+    return (
+        child for child in node.named_children
+        if child != alternative and child.start_point.row > header_end
+    )
+
+
+def _conditional_children(node: Node) -> Iterator[tuple[Node, BranchPath]]:
+    """Keep mutually exclusive C/C++ branches separate without evaluating them."""
+
+    group = node.start_byte
+    branch = 0
+    current: Node | None = node
+    while current is not None:
+        alternative = current.child_by_field_name("alternative")
+        yield from ((child, ((group, branch),)) for child in _branch_body(current, alternative))
+        current = alternative
+        branch += 1
+
+
+def _source_children(node: Node) -> Iterator[tuple[Node, BranchPath]]:
+    """Traverse source within conditional directives and skip other directives."""
+
+    match node.type:
+        case "preproc_if" | "preproc_ifdef":
+            return _conditional_children(node)
+        case kind if kind.startswith("preproc_") or kind in COMMENTS:
+            return iter(())
+        case _:
+            return ((child, ()) for child in node.children)
+
+
+def _file_nodes(root: Node) -> Iterator[Node]:
+    """Walk all source nodes, including executable scopes nested in other scopes."""
+
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        yield node
+        pending.extend(child for child, _ in reversed(list(_source_children(node))))
+
+
+def _scope_children(visit: Visit, grammar: Grammar) -> Iterator[Visit]:
+    """Propagate only this function's code and the depth of its syntactic braces."""
+
+    depth = visit.depth
+    inside_if = visit.inside_if or visit.node.type == grammar.if_node
+    for child, branches in _source_children(visit.node):
+        depth += int(child.type in OPEN_BRACES)
+        if child.type not in grammar.scopes:
+            yield Visit(child, depth, visit.branches + branches, inside_if)
+        depth -= int(child.type == "}")
+
+
+def _scope_nodes(body: Node, grammar: Grammar) -> Iterator[Visit]:
+    """Walk a function body without descending into any internal function."""
+
+    pending = [] if body.type in grammar.scopes else [Visit(body)]
+    while pending:
+        visit = pending.pop()
+        yield visit
+        pending.extend(reversed(list(_scope_children(visit, grammar))))
+
+
+def _if_relationship(visit: Visit) -> str:
+    """Recognize both direct and grammar-wrapped else-if links."""
+
+    node = visit.node
+    parent = node.parent
+    match parent:
+        case Node(type="else_clause"):
+            return "else_if"
+        case Node(type=kind) if kind == node.type and parent.child_by_field_name("alternative") == node:
+            return "else_if"
+        case _:
+            return "nested_if" if visit.inside_if else "if"
+
+
+def _source_text(node: Node, source: bytes) -> str:
+    """Decode an original source span without normalizing byte positions."""
+
+    return source[node.start_byte:node.end_byte].decode("utf-8", errors="replace")
+
+
+def _statements(body: Node) -> list[Node]:
+    """Read the immediate statements of a brace-delimited function body."""
+
+    statements = [child for child in body.named_children if child.type not in COMMENTS]
+    match statements:
+        case [Node(type="statement_list") as wrapper]:
+            return [child for child in wrapper.named_children if child.type not in COMMENTS]
+        case _:
+            return statements
+
+
+def _statement_pattern(statement: Node, source: bytes) -> BodyPattern:
+    """Record the outer form of a candidate single-statement implementation."""
+
+    match statement:
+        case Node(type="expression_statement", named_children=[expression]):
+            return _statement_pattern(expression, source)
+        case _:
+            return BodyPattern(*_position(statement), statement.type, _source_text(statement, source))
+
+
+def _body_pattern(body: Node, source: bytes) -> BodyPattern | None:
+    """Describe empty bodies, single statements, or a single expression."""
+
+    match (body.type in BLOCKS, _statements(body)):
+        case (True, []):
+            return BodyPattern(*_position(body), "empty_body")
+        case (True, [statement]):
+            return _statement_pattern(statement, source)
+        case (False, _):
+            return _statement_pattern(body, source)
+        case _:
+            return None
+
+
+def _record_visit(function: Function, visit: Visit, grammar: Grammar, braces: bool) -> None:
+    """Add relevant syntax to the facts of the current function."""
+
+    node = visit.node
+    match node.type:
+        case _ if node.is_error or node.is_missing:
+            function.complete = False
+        case kind if kind == grammar.if_node:
+            function.ifs.append(IfSite(*_position(node), _if_relationship(visit), visit.branches))
+        case kind if braces and kind in OPEN_BRACES:
+            function.braces.append(BraceSite(*_position(node), visit.depth))
+
+
+def _inspect_function(node: Node, grammar: Grammar, source: bytes) -> Function | None:
+    """Extract a function body's facts, skipping declarations without a body."""
+
+    body = node.child_by_field_name("body")
+    if body is None:
+        return None
+    line, column = _position(node)
+    function = Function(line, node.end_point.row + 1, column)
+    for visit in _scope_nodes(body, grammar):
+        _record_visit(function, visit, grammar, body.type in BLOCKS)
+    function.body_pattern = _body_pattern(body, source)
+    return function
+
+
+def _record_code_line(facts: SourceFacts, node: Node) -> None:
+    """Record code boundaries once for comment placement checks."""
+
+    line, column = _position(node)
+    end_line, end_column = node.end_point
+    end_line += 1
+    first_row_end = end_column if line == end_line else column
+    code_line = facts.code_lines.setdefault(line, CodeLine(column, first_row_end, node.type))
+    code_line.last_column = max(code_line.last_column, first_row_end)
+    if line != end_line and end_column:
+        facts.code_lines[end_line] = CodeLine(1, end_column, node.type)
+
+
+def _record_function(facts: SourceFacts, node: Node, grammar: Grammar, source: bytes) -> None:
+    """Append executable definitions while leaving interface signatures alone."""
+
+    function = _inspect_function(node, grammar, source)
+    if function is not None:
+        facts.functions.append(function)
+
+
+def _record_node(facts: SourceFacts, node: Node, grammar: Grammar, source: bytes) -> None:
+    """Collect file-wide facts from one node during the source walk."""
+
+    match node.type:
+        case _ if node.is_error or node.is_missing:
+            facts.parse_errors.add(_position(node))
+        case kind if kind in grammar.scopes:
+            _record_function(facts, node, grammar, source)
+        case kind if kind in COMMENTS:
+            line, column = _position(node)
+            end_row, end_column = node.end_point
+            facts.comments.append(Comment(line, column, end_row + 1, end_column + 1, _source_text(node, source)))
+        case kind if not node.child_count and node.start_byte < node.end_byte and not kind.startswith("preproc_"):
+            _record_code_line(facts, node)
+
+
+def parse_source(source: bytes, language: str) -> SourceFacts:
+    """Parse one file and return its source facts without applying ACS rules."""
+
+    grammar = GRAMMARS[language]
+    tree = _parser(grammar).parse(source)
+    facts = SourceFacts()
+    for node in _file_nodes(tree.root_node):
+        _record_node(facts, node, grammar, source)
+    return facts
