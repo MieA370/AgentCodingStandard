@@ -19,7 +19,7 @@ _REPORT_ROOT = Path(__file__).resolve().parent / "report"
 _SUFFIXES = {
     ".js": "javascript", ".cjs": "javascript", ".mjs": "javascript", ".jsx": "javascript",
     ".ts": "typescript", ".cts": "typescript", ".mts": "typescript", ".tsx": "tsx",
-    ".java": "java", ".go": "go", ".rs": "rust", ".c": "c",
+    ".java": "java", ".go": "go", ".rs": "rust", ".c": "c", ".cs": "csharp",
     ".cc": "cpp", ".cpp": "cpp", ".cxx": "cpp", ".c++": "cpp",
     ".hh": "cpp", ".hpp": "cpp", ".hxx": "cpp",
 }

@@ -11,7 +11,9 @@ MAX_IFS = 1
 MAX_BRACE_DEPTH = 3
 
 _CLOSING_TOKENS = frozenset({"}", "]", ")", ",", ";"})
-_UNIMPLEMENTED = re.compile(r"\b(?:TODO|unimplemented|not\s+implemented|UnsupportedOperationException)\b", re.I)
+_UNIMPLEMENTED = re.compile(
+    r"\b(?:TODO|unimplemented|not\s+implemented|NotImplementedException|UnsupportedOperationException)\b", re.I,
+)
 _PANIC = re.compile(r"^(?:[\w.]+\.)?panic\s*\(")
 _PLACEHOLDER_MACRO = re.compile(r"^(?:(?:::)?(?:std|core)::)?(?P<name>todo|unimplemented)!\s*\(")
 _TODO = re.compile(r"\bTODO\b[ \t]*(.*)", re.I)
@@ -124,7 +126,7 @@ def _placeholder_kind(pattern: BodyPattern | None) -> str | None:
             return "empty_body"
         case BodyPattern(kind="macro_invocation", text=text) if _PLACEHOLDER_MACRO.match(text):
             return "unimplemented_macro"
-        case BodyPattern(kind="throw_statement", text=text) if _UNIMPLEMENTED.search(text):
+        case BodyPattern(kind=("throw_statement" | "throw_expression"), text=text) if _UNIMPLEMENTED.search(text):
             return "unimplemented_throw"
         case BodyPattern(kind="call_expression", text=text) if _PANIC.match(text) and _UNIMPLEMENTED.search(text):
             return "unimplemented_panic"

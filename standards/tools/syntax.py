@@ -18,6 +18,12 @@ JS_FUNCTIONS = frozenset({
     "generator_function", "generator_function_declaration", "method_definition",
 })
 C_FUNCTIONS = frozenset({"function_definition"})
+CSHARP_FUNCTIONS = frozenset({
+    "accessor_declaration", "anonymous_method_expression", "constructor_declaration",
+    "conversion_operator_declaration", "destructor_declaration", "indexer_declaration",
+    "lambda_expression", "local_function_statement", "method_declaration", "operator_declaration",
+    "property_declaration",
+})
 JAVA_FUNCTIONS = frozenset({
     "compact_constructor_declaration", "constructor_declaration", "lambda_expression",
     "method_declaration",
@@ -54,6 +60,7 @@ GRAMMARS = {
     "rust": Grammar("tree_sitter_rust", frozenset({"closure_expression", "function_item"}), "if_expression"),
     "c": Grammar("tree_sitter_c", C_FUNCTIONS),
     "cpp": Grammar("tree_sitter_cpp", C_FUNCTIONS | {"lambda_expression"}),
+    "csharp": Grammar("tree_sitter_c_sharp", CSHARP_FUNCTIONS),
 }
 _parser_state = local()
 
@@ -143,7 +150,7 @@ def _branch_body(node: Node, alternative: Node | None) -> Iterator[Node]:
 
 
 def _conditional_children(node: Node) -> Iterator[tuple[Node, BranchPath]]:
-    """Keep mutually exclusive C/C++ branches separate without evaluating them."""
+    """Keep mutually exclusive preprocessor branches separate."""
 
     group = node.start_byte
     branch = 0
@@ -177,22 +184,33 @@ def _file_nodes(root: Node) -> Iterator[Node]:
         pending.extend(child for child, _ in reversed(list(_source_children(node))))
 
 
+def _brace_token(node: Node) -> str:
+    """Distinguish C# interpolation delimiters from literal string text."""
+
+    kind = node.type
+    if kind == "interpolation_brace":
+        # Raw interpolated strings can use multiple braces in a single delimiter.
+        return "{" if node.text.lstrip().startswith(b"{") else "}"
+    return kind
+
+
 def _scope_children(visit: Visit, grammar: Grammar) -> Iterator[Visit]:
     """Propagate only this function's code and the depth of its syntactic braces."""
 
     depth = visit.depth
     inside_if = visit.inside_if or visit.node.type == grammar.if_node
     for child, branches in _source_children(visit.node):
-        depth += int(child.type in OPEN_BRACES)
+        token = _brace_token(child)
+        depth += int(token in OPEN_BRACES)
         if child.type not in grammar.scopes:
             yield Visit(child, depth, visit.branches + branches, inside_if)
-        depth -= int(child.type == "}")
+        depth -= int(token == "}")
 
 
-def _scope_nodes(body: Node, grammar: Grammar) -> Iterator[Visit]:
+def _scope_nodes(body: Node, grammar: Grammar, branches: BranchPath = ()) -> Iterator[Visit]:
     """Walk a function body without descending into any internal function."""
 
-    pending = [] if body.type in grammar.scopes else [Visit(body)]
+    pending = [] if body.type in grammar.scopes else [Visit(body, branches=branches)]
     while pending:
         visit = pending.pop()
         yield visit
@@ -233,11 +251,13 @@ def _statements(body: Node) -> list[Node]:
 def _statement_pattern(statement: Node, source: bytes) -> BodyPattern:
     """Record the outer form of a candidate single-statement implementation."""
 
-    match statement:
-        case Node(type="expression_statement", named_children=[expression]):
-            return _statement_pattern(expression, source)
-        case _:
-            return BodyPattern(*_position(statement), statement.type, _source_text(statement, source))
+    children = (
+        [child for child in statement.named_children if child.type not in COMMENTS]
+        if statement.type in {"expression_statement", "arrow_expression_clause"} else []
+    )
+    if len(children) == 1:
+        return _statement_pattern(children[0], source)
+    return BodyPattern(*_position(statement), statement.type, _source_text(statement, source))
 
 
 def _body_pattern(body: Node, source: bytes) -> BodyPattern | None:
@@ -263,14 +283,27 @@ def _record_visit(function: Function, visit: Visit, grammar: Grammar, braces: bo
             function.complete = False
         case kind if kind == grammar.if_node:
             function.ifs.append(IfSite(*_position(node), _if_relationship(visit), visit.branches))
-        case kind if braces and kind in OPEN_BRACES:
+        case _ if braces and _brace_token(node) in OPEN_BRACES:
             function.braces.append(BraceSite(*_position(node), visit.depth))
+
+
+def _function_body(node: Node) -> Node | None:
+    """Resolve explicit function bodies and C# expression-bodied accessors."""
+
+    match node.type:
+        case "anonymous_method_expression":
+            return next((child for child in node.named_children if child.type == "block"), None)
+        case "property_declaration" | "indexer_declaration":
+            value = node.child_by_field_name("value")
+            return value if value is not None and value.type == "arrow_expression_clause" else None
+        case _:
+            return node.child_by_field_name("body")
 
 
 def _inspect_function(node: Node, grammar: Grammar, source: bytes) -> Function | None:
     """Extract a function body's facts, skipping declarations without a body."""
 
-    body = node.child_by_field_name("body")
+    body = _function_body(node)
     if body is None:
         return None
     line, column = _position(node)
@@ -279,6 +312,33 @@ def _inspect_function(node: Node, grammar: Grammar, source: bytes) -> Function |
         _record_visit(function, visit, grammar, body.type in BLOCKS)
     function.body_pattern = _body_pattern(body, source)
     return function
+
+
+def _csharp_top_level_statements(node: Node, branches: BranchPath = ()) -> Iterator[Visit]:
+    """Collect executable compilation-unit statements across preprocessor branches."""
+
+    for child, branch in _source_children(node):
+        path = branches + branch
+        match child.type:
+            case "preproc_if":
+                yield from _csharp_top_level_statements(child, path)
+            case kind if kind == "block" or kind.endswith("_statement"):
+                yield Visit(child, branches=path)
+
+
+def _record_csharp_entry(facts: SourceFacts, root: Node, grammar: Grammar) -> None:
+    """Check the implicit C# entry point as one scope without a source body brace."""
+
+    statements = list(_csharp_top_level_statements(root))
+    if not statements:
+        return
+    first, last = statements[0].node, statements[-1].node
+    line, column = _position(first)
+    function = Function(line, last.end_point.row + 1, column, last.end_point.column + 1)
+    for statement in statements:
+        for visit in _scope_nodes(statement.node, grammar, statement.branches):
+            _record_visit(function, visit, grammar, braces=False)
+    facts.functions.append(function)
 
 
 def _record_code_line(facts: SourceFacts, node: Node) -> None:
@@ -324,9 +384,12 @@ def inspect_source(source: bytes, language: str) -> tuple[list[Result], bool]:
     grammar = GRAMMARS[language]
     parser = _parser(grammar)
     tree = parser.parse(source)
-    if language == "cpp" and tree.root_node.has_error and b"consteval" in source:
-        tree = _reparse_cpp_consteval(parser, tree, source)
     facts = SourceFacts()
+    match language:
+        case "cpp" if tree.root_node.has_error and b"consteval" in source:
+            tree = _reparse_cpp_consteval(parser, tree, source)
+        case "csharp":
+            _record_csharp_entry(facts, tree.root_node, grammar)
     for node in _file_nodes(tree.root_node):
         _record_node(facts, node, grammar, source)
     return review_source(facts), bool(facts.parse_errors)
