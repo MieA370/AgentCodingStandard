@@ -7,6 +7,7 @@ ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求
 ## 目录结构
 
 - [项目工作规范（中文）](standards/AGENTS-CN.md) 说明根目录 [AGENTS.md](AGENTS.md) 中的任务索引与工作要求。
+- [ACS 项目标记文件](ACS_PROJECT.md)记录采用的 ACS 版本和项目磁盘配额。
 - [standards/](standards/) 存放 ACS 的所有规范子文档。
   - [编码规范（中文）](standards/CODE_STANDARDS-CN.md) 是开发任务共用的编码和验收规范。[English](standards/CODE_STANDARDS.md)
   - [前端任务规范（中文）](standards/FRONTEND_STANDARDS-CN.md) 是前端任务的条件必读规范。[English](standards/FRONTEND_STANDARDS.md)
@@ -14,4 +15,4 @@ ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求
 
 ## 接入项目
 
-将适用条目合并到项目根目录的 `AGENTS.md`。将 `standards/` 目录复制到项目根目录，保留目录内的相对路径。按任务索引读取适用规范，并按需补充项目自己的文件和目录链接。
+按 [ACS 部署说明](standards/DEPLOYMENT-CN.md)安装规范、填写项目标记文件或升级已有部署。[English](standards/DEPLOYMENT.md)

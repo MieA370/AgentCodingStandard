@@ -7,6 +7,7 @@ ACS provides shared work procedures and coding standards for agents. Adapt the s
 ## Structure
 
 - [AGENTS.md](AGENTS.md) is the project entry point and indexes required reading by task. [中文](standards/AGENTS-CN.md)
+- [ACS_PROJECT.md](ACS_PROJECT.md) records the adopted ACS version and project disk quota.
 - [standards/](standards/) contains all ACS standards documents.
   - [CODE_STANDARDS.md](standards/CODE_STANDARDS.md) contains the shared coding and acceptance standards for development tasks. [中文](standards/CODE_STANDARDS-CN.md)
   - [FRONTEND_STANDARDS.md](standards/FRONTEND_STANDARDS.md) is required for the frontend tasks listed in the index. [中文](standards/FRONTEND_STANDARDS-CN.md)
@@ -14,4 +15,4 @@ ACS provides shared work procedures and coding standards for agents. Adapt the s
 
 ## Use in a project
 
-Merge the relevant `AGENTS.md` entries into the project's root `AGENTS.md`. Copy the `standards/` directory to the project root, preserving its relative paths. Use the task index to select required reading and add links to project-specific files and directories where helpful.
+Follow the [ACS deployment guide](standards/DEPLOYMENT.md) to install the standards in a project, fill in its marker file, or update an existing installation. [中文](standards/DEPLOYMENT-CN.md)
