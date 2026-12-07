@@ -1,0 +1,30 @@
+{
+    "ACSSource": {
+        "val": "",
+        "description": "规范来源，填写引用规范的仓库地址"
+    },
+    "AdoptedRevision": {
+        "val": "",
+        "description": "采用的规范版本，填写实际部署的 Git 标签或提交号"
+    },
+    "DiskQuotaLimitBytes": {
+        "val": null,
+        "description": "项目磁盘配额上限，填写字节数。例如 16 GiB 填写 17179869184。没有设置配额时填 null"
+    },
+    "DiskQuotaRoot": {
+        "val": "",
+        "description": "填写实际统计的目录树根目录。可以使用绝对路径，或使用相对于项目根目录的路径。配额覆盖多个检出目录时，填写实际工作区范围"
+    },
+    "DiskQuotaIncludedPaths": {
+        "val": [],
+        "description": "填写相对于统计根目录的计入路径。空数组表示统计整个目录树"
+    },
+    "DiskQuotaExcludedPaths": {
+        "val": [],
+        "description": "填写相对于统计根目录的排除路径。空数组表示保留所有已计入路径"
+    },
+    "DiskQuotaMeasurementRecord": {
+        "val": "",
+        "description": "填写任务开始前和完成前的配额测量记录位置，例如项目的任务或验收记录。留空时记入本次任务结果"
+    }
+}

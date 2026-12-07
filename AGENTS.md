@@ -6,7 +6,7 @@
 
 The English and Chinese versions of each standard satisfy the same reading requirement.
 
-Follow the [deployment guide](standards/DEPLOYMENT.md) when adopting or updating ACS. Keep the adopted version and project settings in the root [ACS project marker](ACS_PROJECT.md).
+Follow the [deployment guide](standards/DEPLOYMENT.md) when adopting or updating ACS. Keep the adopted version and project settings in the [ACS project marker](standards/ACS_PROJECT.json).
 
 ## Mandatory Coding Standards
 
@@ -37,7 +37,7 @@ Register additional task standards in this table with their reading condition, f
 
 ## Disk Quota
 
-Record the project-defined quota limit, directory tree to measure, and which files count toward it in the [ACS project marker](ACS_PROJECT.md). Use the measurement record location given there for task readings.
+Record the project-defined quota limit, directory tree to measure, and which files count toward it in the [ACS project marker](standards/ACS_PROJECT.json). Use the measurement record location given there for task readings.
 
 Before starting and before completing each task in a project with a quota, measure and record the free space on the volume used for the work, the project's measured usage, and the space available to the project. Available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero.
 
