@@ -160,7 +160,7 @@ def _if_relationship(visit: Visit) -> str:
         case Node(type=kind) if kind == node.type and parent.child_by_field_name("alternative") == node:
             return "else_if"
         case _:
-            return "nested_if" if visit.inside_if else "if"
+            return "nested_if" if visit.inside_if else "independent_if"
 
 
 def _source_text(node: Node, source: bytes) -> str:
@@ -224,7 +224,7 @@ def _inspect_function(node: Node, grammar: Grammar, source: bytes) -> Function |
     if body is None:
         return None
     line, column = _position(node)
-    function = Function(line, node.end_point.row + 1, column)
+    function = Function(line, node.end_point.row + 1, column, node.end_point.column + 1)
     for visit in _scope_nodes(body, grammar):
         _record_visit(function, visit, grammar, body.type in BLOCKS)
     function.body_pattern = _body_pattern(body, source)

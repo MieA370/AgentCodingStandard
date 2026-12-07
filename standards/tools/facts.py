@@ -63,6 +63,7 @@ class Function:
     line: int
     end_line: int
     column: int
+    end_column: int
     complete: bool = True
     ifs: list[IfSite] = field(default_factory=list)
     braces: list[BraceSite] = field(default_factory=list)
