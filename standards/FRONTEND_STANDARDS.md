@@ -1,5 +1,7 @@
 # Frontend Task Standard
 
+[中文](FRONTEND_STANDARDS-CN.md)
+
 Use this standard for Web and desktop frontend work covered by the [task standards index](../AGENTS.md#task-specific-standards). Follow the [coding standards](CODE_STANDARDS.md) for development, performance budgets, and module commits.
 
 ## Project File and Directory Index

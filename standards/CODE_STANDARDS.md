@@ -1,4 +1,7 @@
 # Coding Standards
+
+[中文](CODE_STANDARDS-CN.md)
+
 1. Use a progressive disclosure structure. Upper-level methods are responsible for organizing the flow and delegating execution. Only the lowest-level execution methods directly handle actual logic.
 2. Each function may contain at most one `if`; parallel stacking and nested `if` statements are prohibited. When there are more than two branches, encapsulate each branch into a function and dispatch. Only a definite and non-extensible set of branches may use `switch`.
 3. Braces within a function may be nested at most three levels; the opening brace of the function body counts as the first level.

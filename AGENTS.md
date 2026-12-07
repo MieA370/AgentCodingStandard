@@ -1,10 +1,14 @@
 # Project Work Specifications
 
+[中文](standards/AGENTS-CN.md)
+
 **ACS** is the standard abbreviation for **AgentCodingStandard**. Store all ACS standards documents in [standards/](standards/) and use this root file as the reading index.
+
+The English and Chinese versions of each standard satisfy the same reading requirement.
 
 ## Mandatory Coding Standards
 
-**Before editing source code for a development task, read [CODE_STANDARDS.md](standards/CODE_STANDARDS.md) in full.** Read the current version for each task and follow its rules for code organization, development phases, testing, and acceptance.
+**Before editing source code for a development task, read the coding standards in full.** Read the current version for each task and follow its rules for code organization, development phases, testing, and acceptance. [English](standards/CODE_STANDARDS.md) · [中文](standards/CODE_STANDARDS-CN.md)
 
 ## Task-Specific Standards
 
@@ -12,7 +16,7 @@ Read each matching standard in full before starting the phase it governs. For mi
 
 | Applies to | Required file | Directory and project paths |
 | --- | --- | --- |
-| Design, implementation, maintenance, or acceptance of a Web or desktop frontend, including UI behavior, accessibility, and performance | [Frontend task standard](standards/FRONTEND_STANDARDS.md) | [Standards directory](standards/). Use the frontend file and directory index in the standard to locate project artifacts. |
+| Design, implementation, maintenance, or acceptance of a Web or desktop frontend, including UI behavior, accessibility, and performance | [Frontend task standard](standards/FRONTEND_STANDARDS.md) · [中文](standards/FRONTEND_STANDARDS-CN.md) | [Standards directory](standards/). Use the frontend file and directory index in the standard to locate project artifacts. |
 
 Register additional task standards in this table with their reading condition, file link, and directory or project path index. Use repository-relative paths so the links resolve in the project using ACS.
 

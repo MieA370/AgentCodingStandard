@@ -1,13 +1,15 @@
 # AgentCodingStandard (ACS)
 
+[EN](README.md)
+
 ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求调整条款，并同步更新文件索引。
 
 ## 目录结构
 
-- [AGENTS.md](AGENTS.md) 是项目入口，按任务索引必读规范。
+- [项目工作规范（中文）](standards/AGENTS-CN.md) 说明根目录 [AGENTS.md](AGENTS.md) 中的任务索引与工作要求。
 - [standards/](standards/) 存放 ACS 的所有规范子文档。
-  - [CODE_STANDARDS.md](standards/CODE_STANDARDS.md) 是开发任务共用的编码和验收规范。
-  - [FRONTEND_STANDARDS.md](standards/FRONTEND_STANDARDS.md) 是前端任务的条件必读规范。
+  - [编码规范（中文）](standards/CODE_STANDARDS-CN.md) 是开发任务共用的编码和验收规范。[English](standards/CODE_STANDARDS.md)
+  - [前端任务规范（中文）](standards/FRONTEND_STANDARDS-CN.md) 是前端任务的条件必读规范。[English](standards/FRONTEND_STANDARDS.md)
 
 ## 接入项目
 
