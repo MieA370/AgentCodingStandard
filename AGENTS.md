@@ -8,9 +8,12 @@ The English and Chinese versions of each standard satisfy the same reading requi
 
 ## ACS Initialization
 
-When first adopting ACS, place the standards in the project's `standards/` directory, adapt the root `AGENTS.md` to the project, and fill in each `val` in the [ACS project marker](standards/ACS_PROJECT.json) according to its `description`. Follow the [first deployment instructions](standards/DEPLOYMENT.md#first-deployment) for the file list and setup order.
+**Before starting work in an ACS project, the LLM must complete the following initialization steps in order, even without a separate user request.**
 
-**The LLM must check the project marker when starting work in an ACS project.** During initial deployment or an update, or when the marker is missing, incomplete, or out of date, the LLM must determine the values and write them to `standards/ACS_PROJECT.json`, even without a separate user request. Use the actual ACS source and adopted revision, repository settings, and project documentation as evidence. Preserve still-valid project settings. Use the defaults described in the marker for values that cannot be established.
+1. **Inspect the project.** Read the target project's root `AGENTS.md`, the project instructions it links to, and the existing [ACS project marker](standards/ACS_PROJECT.json). On first adoption, install the files according to the [first deployment instructions](standards/DEPLOYMENT.md#first-deployment).
+2. **Obtain the values.** Identify the ACS repository and revision actually used. Search the target project for quota settings. If it has no stated quota, the LLM must [query and measure storage itself](standards/DEPLOYMENT.md#obtain-a-disk-quota). If the measurements cannot be obtained, estimate the project's total expected usage and record the estimate as the quota. Follow the [field sources](standards/DEPLOYMENT.md#marker-field-sources).
+3. **Write the marker.** During first deployment and upgrades, or whenever the marker is missing, incomplete or stale, create or update the target project's `standards/ACS_PROJECT.json`. Keep valid project settings and write a nonempty value for each scalar field. A quota must be a whole number of bytes, with its source recorded. JSON `null` values are prohibited.
+4. **Read back and verify.** Parse the saved JSON, check its values and record the basis of any quota estimate. A recorded estimate completes the quota step and the LLM proceeds with initialization.
 
 ## ACS Deployment and Updates
 
@@ -47,9 +50,11 @@ Register additional task standards in this table with their reading condition, f
 
 Record the project-defined quota limit, directory tree to measure, and which files count toward it in the [ACS project marker](standards/ACS_PROJECT.json). Use the measurement record location given there for task readings.
 
-Before starting and before completing each task in a project with a quota, measure and record the free space on the volume used for the work, the project's measured usage, and the space available to the project. Available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero.
+When the project gives no quota, the LLM must query the workspace or filesystem and measure the volume available to the task and the project's usage. Calculate the quota from those readings. If the readings are unavailable, write an estimate of the project's expected total usage and continue initialization. [Quota acquisition](standards/DEPLOYMENT.md#obtain-a-disk-quota)
 
-When the quota is exceeded, clean up redundant files confirmed to be regenerable for the task or project, then measure again. Before cleaning, verify the absolute paths and purpose of the files. Preserve source code, project documentation, Git history, and user data. If the project still exceeds the quota, record the remaining usage and any other items that can be cleaned up.
+Before starting and before completing each task with a quota, measure and record the free space on the volume used for the work, project usage, and the space available to the project. With measured inputs, available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero. If readings are unavailable, record the missing readings and the basis of the estimate and continue.
+
+When the project exceeds a configured or enforced quota, clean up redundant files confirmed to be regenerable for the task or project, then measure again. Before cleaning, verify the absolute paths and purpose of the files. Preserve source code, project documentation, Git history, and user data. If the project still exceeds the quota, record the remaining usage and any other items that can be cleaned up. Refresh measured or estimated quotas when newer evidence is available.
 
 ## Windows Tooling
 
