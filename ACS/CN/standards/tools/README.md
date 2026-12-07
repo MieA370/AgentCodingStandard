@@ -4,10 +4,9 @@
 
 ## 运行
 
-使用 Python 3.11 或以上版本。首次使用时安装依赖，然后运行一次扫描命令。扫描默认使用多线程，按系统报告的逻辑 CPU 数自动确定线程数，上限为 8。以下命令在仓库根目录运行，也可从其他目录使用工具脚本的绝对路径。
+使用 Python 3.11 或以上版本。安装工具及其依赖后，运行以下扫描命令。扫描默认使用多线程，按系统报告的逻辑 CPU 数自动确定线程数，上限为 8。以下命令在接入项目的根目录运行，也可从其他目录使用工具脚本的绝对路径。
 
 ```sh
-python -m pip install -r standards/tools/requirements.txt
 python standards/tools/scan_structure.py path/to/project
 ```
 
@@ -37,8 +36,8 @@ python standards/tools/scan_structure.py path/to/project
 
 ## 确认与修复
 
-扫描完成后，按[编码规范](../CODE_STANDARDS-CN.md)第 5 条核对报告、修复确认的问题并复验。
+扫描完成后，按[编码规范](../CODE_STANDARDS.md)第 5 条核对报告、修复确认的问题并复验。
 
 ## 维护
 
-语法提取由 `syntax.py` 负责，统一判定由 [rules.py](rules.py) 负责。[编码规范](../CODE_STANDARDS-CN.md) 有可程序审查的新增或修改时，须在同一变更中同步判定规则，并复验相关样例。
+语法提取由 `syntax.py` 负责，统一判定由 `rules.py` 负责。[编码规范](../CODE_STANDARDS.md) 有可程序审查的新增或修改时，须在同一变更中同步判定规则和相关验收样例。

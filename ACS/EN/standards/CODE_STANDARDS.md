@@ -1,7 +1,5 @@
 # Coding Standards
 
-[中文](CODE_STANDARDS-CN.md)
-
 1. Use a progressive disclosure structure. Starting from the entry point, encapsulate each responsibility that can be delegated in a lower-level function. Apply the same rule at each level and continue encapsulating for as long as the logic can be separated. When the remaining logic cannot be encapsulated further, handle it directly in the lowest-level execution function. Upper-level functions organize the flow and delegate execution.
 2. Each function may contain at most one `if`; parallel stacking and nested `if` statements are prohibited. When there are more than two branches, encapsulate each branch into a function and dispatch. Only a definite and non-extensible set of branches may use `switch`.
 3. Braces within a function may be nested at most three levels; the opening brace of the function body counts as the first level.
