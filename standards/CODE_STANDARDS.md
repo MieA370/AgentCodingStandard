@@ -7,6 +7,9 @@
 3. Braces within a function may be nested at most three levels; the opening brace of the function body counts as the first level.
 4. Commit code changes to the branch that owns them and follow the [project Git rules](../AGENTS.md).
 5. Use fast development mode. When the user has not declared a stop between phases, pause to report only after completing code writing for all phases. Follow Article 15 for tasks involving multiple new features. Complete each round of acceptance corrections before re-verifying the results together.
+
+   After a code structure scan, inspect the reported files and lines and check the findings against the applicable rules. Manually review results that the report cannot settle. Fix confirmed structural issues within the task scope, then rerun the scan and verify the affected behavior.
+
 6. Store adjustable settings and assets in the project's configuration or resource mechanisms. Fixed contracts such as protocol fields, protocol values, algorithm constants, configuration entry points, and build conventions may remain in source code. When the project supports runtime reload, parse and validate candidate settings before applying them. Keep the current settings on failure and follow the project's policy for work already in progress.
 7. Code comments are mainly inline comments, located at the end of the target statement line or immediately on the line above the target statement.
 8. Placeholder interfaces that have been declared but not yet implemented must be marked with `TODO` and describe the behavior to be implemented.
