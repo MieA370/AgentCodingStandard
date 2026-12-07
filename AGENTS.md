@@ -6,13 +6,13 @@
 
 ## Task-Specific Standards
 
-When a project provides additional standards, list their document paths and applicable tasks or phases in the project's standards index. Before starting an applicable phase, read the relevant documents in full and follow them. Reading these documents is required only for tasks that include the applicable work.
+Read each matching standard in full before starting the phase it governs. For mixed tasks, apply the standard to the relevant phase. Match entries by the work and its expected outcome as well as the files and directories it affects.
 
-### Prototype-Based UI Work
+| Applies to | Required file | Directory and project paths |
+| --- | --- | --- |
+| Design, implementation, maintenance, or acceptance of a Web or desktop frontend, including UI behavior, accessibility, and performance | [Frontend task standard](standards/FRONTEND_STANDARDS.md) | [Task standards directory](standards/). Use the frontend file and directory index in the standard to locate project artifacts. |
 
-- Before mapping a prototype to the target framework, record its component structure, layout, visual styles, interactions, motion, and responsive behavior. Identify approved design values, measurements, and unresolved details. Treat example content in screenshots as illustrative unless the user makes it a requirement.
-- Keep design and implementation within the authorized scope. When updating an existing interface, preserve its required behavior and reuse the existing interaction logic where it meets the design.
-- Verify the running build against the design at supported sizes and states. Use real content and input to check affected interactions, including focus, keyboard behavior, and overflow where relevant. Report measured deviations and any unverified behavior.
+Register additional task standards in this table with their reading condition, file link, and directory or project path index. Use repository-relative paths so the links resolve in the project using ACS.
 
 ## Git and Local Writes
 
