@@ -1,6 +1,6 @@
 # Frontend Task Standard
 
-Use this standard for Web and desktop frontend work covered by the [task standards index](../AGENTS.md#task-specific-standards). Follow the [coding standards](../CODE_STANDARDS.md) for development, performance budgets, and module commits.
+Use this standard for Web and desktop frontend work covered by the [task standards index](../AGENTS.md#task-specific-standards). Follow the [coding standards](CODE_STANDARDS.md) for development, performance budgets, and module commits.
 
 ## Project File and Directory Index
 
@@ -40,5 +40,5 @@ For a localized fix, use the existing design and combine planning steps as appro
 | Layout and visuals | Compare the running UI with the design at the default and supported boundary sizes. Check relevant breakpoints, display scaling, real content, overflow, and agreed tolerances. |
 | Interaction and motion | Exercise applicable pointer and keyboard paths, focus changes, state transitions, and animation timing. Check that resizing and overlapping content preserve access to affected controls. |
 | Function and regression | Verify the result through the normal user path with representative data. Verify the actual data or service outcome where relevant, along with affected existing behavior. |
-| Performance | Use Articles 21 and 24 of the [coding standards](../CODE_STANDARDS.md) for startup, steady-state, and peak-load checks, including the existing five-minute authorization boundary. For a Web scenario, define the navigation or entry event and the point at which the required UI becomes interactive. |
+| Performance | Use Articles 21 and 24 of the [coding standards](CODE_STANDARDS.md) for startup, steady-state, and peak-load checks, including the existing five-minute authorization boundary. For a Web scenario, define the navigation or entry event and the point at which the required UI becomes interactive. |
 | Evidence | Record the build, environment, scenario, input, expected result, measured or observed result, and verdict. Identify which sizes, states, and platforms were covered. |

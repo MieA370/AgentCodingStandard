@@ -6,9 +6,10 @@ Common specifications that Agents need to follow in programming work and coding 
 ## Structure
 
 - [AGENTS.md](AGENTS.md) is the project entry point and indexes required reading by task.
-- [CODE_STANDARDS.md](CODE_STANDARDS.md) contains the shared coding and acceptance standards for development tasks.
-- [standards/](standards/) contains conditionally required task standards, starting with [frontend work](standards/FRONTEND_STANDARDS.md).
+- [standards/](standards/) contains all ACS standards documents.
+  - [CODE_STANDARDS.md](standards/CODE_STANDARDS.md) contains the shared coding and acceptance standards for development tasks.
+  - [FRONTEND_STANDARDS.md](standards/FRONTEND_STANDARDS.md) is required for the frontend tasks listed in the index.
 
 ## Use in a project
 
-Merge the relevant `AGENTS.md` entries into the project's root `AGENTS.md`. Copy `CODE_STANDARDS.md` and the applicable task standards, preserving their relative paths. Use the task index to select required reading and add links to project-specific files and directories where helpful.
+Merge the relevant `AGENTS.md` entries into the project's root `AGENTS.md`. Copy the `standards/` directory to the project root, preserving its relative paths. Use the task index to select required reading and add links to project-specific files and directories where helpful.
