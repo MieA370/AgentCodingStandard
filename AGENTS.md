@@ -6,7 +6,13 @@
 
 The English and Chinese versions of each standard satisfy the same reading requirement.
 
-Follow the [deployment guide](standards/DEPLOYMENT.md) when adopting or updating ACS. Keep the adopted version and project settings in the [ACS project marker](standards/ACS_PROJECT.json).
+## ACS Initialization
+
+When first adopting ACS, place the standards in the project's `standards/` directory, adapt the root `AGENTS.md` to the project, and fill in each `val` in the [ACS project marker](standards/ACS_PROJECT.json) according to its `description`. Follow the [first deployment instructions](standards/DEPLOYMENT.md#first-deployment) for the file list and setup order.
+
+## ACS Deployment and Updates
+
+Follow the [deployment guide](standards/DEPLOYMENT.md) to deploy or update the standards and [verify the result](standards/DEPLOYMENT.md#verify-the-deployment). When updating, preserve project-specific rules and quota settings and update the adopted version in the project marker.
 
 ## Mandatory Coding Standards
 

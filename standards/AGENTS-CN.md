@@ -6,7 +6,13 @@
 
 同一规范的英文版和中文版均可满足阅读要求。
 
-首次接入或升级 ACS 时，按[部署说明](DEPLOYMENT-CN.md)操作，并在 [ACS 项目标记文件](ACS_PROJECT.json)中记录采用的版本和项目配置。
+## ACS 初始化
+
+首次接入 ACS 时，将规范放入项目的 `standards/` 目录，按项目实际情况调整根目录的 `AGENTS.md`，并按 [ACS 项目标记文件](ACS_PROJECT.json)中各字段的 `description` 填写对应的 `val`。文件清单和操作顺序见[首次部署说明](DEPLOYMENT-CN.md#首次部署)。
+
+## ACS 部署与升级
+
+按[部署说明](DEPLOYMENT-CN.md)安装或升级规范，并[核对部署结果](DEPLOYMENT-CN.md#核对部署结果)。升级时保留项目自己的规则和配额设置，并更新标记文件中采用的版本。
 
 ## 通用编码规范
 
