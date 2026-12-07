@@ -10,6 +10,7 @@ ACS 是供 Agent 使用的通用工作规范与编码规范。可按项目需求
 - [standards/](standards/) 存放 ACS 的所有规范子文档。
   - [编码规范（中文）](standards/CODE_STANDARDS-CN.md) 是开发任务共用的编码和验收规范。[English](standards/CODE_STANDARDS.md)
   - [前端任务规范（中文）](standards/FRONTEND_STANDARDS-CN.md) 是前端任务的条件必读规范。[English](standards/FRONTEND_STANDARDS.md)
+- [代码结构审查工具](standards/tools/README.md) 对可程序审查的编码条款提供行级结果。
 
 ## 接入项目
 

@@ -3,12 +3,14 @@
 from dataclasses import dataclass
 from functools import cache
 from importlib import import_module
+import re
 from threading import local
 from typing import Iterator
 
-from tree_sitter import Language, Node, Parser
+from tree_sitter import Language, Node, Parser, Tree
 
 from facts import BodyPattern, BraceSite, BranchPath, CodeLine, Comment, Function, IfSite, SourceFacts
+from rules import Result, review_source
 
 
 JS_FUNCTIONS = frozenset({
@@ -23,6 +25,14 @@ JAVA_FUNCTIONS = frozenset({
 BLOCKS = frozenset({"block", "compound_statement", "constructor_body", "statement_block", "try_statement"})
 COMMENTS = frozenset({"block_comment", "comment", "line_comment"})
 OPEN_BRACES = frozenset({"{", "${"})
+
+_CPP_TRIVIA = rb"(?:\s++|\\\r?\n|/\*.*?\*/|//(?:\\\r?\n|[^\r\n])*+)*+"
+_CPP_CONSTEVAL_IF = re.compile(
+    rb"\b(?P<if_keyword>if)\b" + _CPP_TRIVIA
+    + rb"(?:(?P<negation>!|not\b)" + _CPP_TRIVIA + rb")?"
+    + rb"(?P<consteval>consteval)\b" + _CPP_TRIVIA + rb"(?=\{)",
+    re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -73,6 +83,46 @@ def _parser(grammar: Grammar) -> Parser:
     if key not in parsers:
         parsers[key] = Parser(_language(grammar))
     return parsers[key]
+
+
+def _cpp_if_token(root: Node, start: int, end: int) -> bool:
+    """Match a complete token, including identifiers produced by error recovery."""
+
+    token = root.descendant_for_byte_range(start, end)
+    return (
+        token is not None and token.start_byte == start and token.end_byte == end
+        and token.type in {"if", "identifier", "type_identifier"}
+    )
+
+
+def _replace_cpp_consteval(parser_input: bytearray, match: re.Match[bytes]) -> None:
+    """Map a consteval condition to ordinary C++ syntax at the same byte offsets."""
+
+    start, end = match.span("consteval")
+    negation = match.group("negation")
+    if negation is None:
+        parser_input[start:end] = b"(true)".ljust(end - start)
+        return
+    operator_start, operator_end = match.span("negation")
+    # Keep the opening parenthesis at the operator so adjacent comments keep their positions.
+    parser_input[operator_start:operator_end] = b"(".ljust(operator_end - operator_start)
+    parser_input[start:end] = b"false)".ljust(end - start)
+
+
+def _reparse_cpp_consteval(parser: Parser, tree: Tree, source: bytes) -> Tree:
+    """Retry the pinned C++ grammar only for actual consteval if tokens."""
+
+    matches = [
+        match for match in _CPP_CONSTEVAL_IF.finditer(source)
+        if _cpp_if_token(tree.root_node, *match.span("if_keyword"))
+    ]
+    if not matches:
+        return tree
+    # Tree-sitter reports coordinates against this equally sized buffer; facts use the original bytes.
+    parser_input = bytearray(source)
+    for match in matches:
+        _replace_cpp_consteval(parser_input, match)
+    return parser.parse(bytes(parser_input))
 
 
 def _position(node: Node) -> tuple[int, int]:
@@ -268,12 +318,15 @@ def _record_node(facts: SourceFacts, node: Node, grammar: Grammar, source: bytes
             _record_code_line(facts, node)
 
 
-def parse_source(source: bytes, language: str) -> SourceFacts:
-    """Parse one file and return its source facts without applying ACS rules."""
+def inspect_source(source: bytes, language: str) -> tuple[list[Result], bool]:
+    """Parse one file and pass its facts to the shared ACS rules."""
 
     grammar = GRAMMARS[language]
-    tree = _parser(grammar).parse(source)
+    parser = _parser(grammar)
+    tree = parser.parse(source)
+    if language == "cpp" and tree.root_node.has_error and b"consteval" in source:
+        tree = _reparse_cpp_consteval(parser, tree, source)
     facts = SourceFacts()
     for node in _file_nodes(tree.root_node):
         _record_node(facts, node, grammar, source)
-    return facts
+    return review_source(facts), bool(facts.parse_errors)

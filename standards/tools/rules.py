@@ -21,8 +21,8 @@ _TODO = re.compile(r"\bTODO\b[ \t]*(.*)", re.I)
 class Result:
     """Describe one result using a rule, label, location, and observed facts."""
 
-    line: int
-    column: int
+    line: int | None
+    column: int | None
     rule: int | None
     status: str
     label: str

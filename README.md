@@ -10,6 +10,7 @@ ACS provides shared work procedures and coding standards for agents. Adapt the s
 - [standards/](standards/) contains all ACS standards documents.
   - [CODE_STANDARDS.md](standards/CODE_STANDARDS.md) contains the shared coding and acceptance standards for development tasks. [中文](standards/CODE_STANDARDS-CN.md)
   - [FRONTEND_STANDARDS.md](standards/FRONTEND_STANDARDS.md) is required for the frontend tasks listed in the index. [中文](standards/FRONTEND_STANDARDS-CN.md)
+- [Structure review tool](standards/tools/README.md) reports line-level findings for machine-checkable coding rules.
 
 ## Use in a project
 
