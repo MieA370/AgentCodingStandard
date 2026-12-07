@@ -8,6 +8,12 @@
 
 When a project provides additional standards, list their document paths and applicable tasks or phases in the project's standards index. Before starting an applicable phase, read the relevant documents in full and follow them. Reading these documents is required only for tasks that include the applicable work.
 
+### Prototype-Based UI Work
+
+- Before mapping a prototype to the target framework, record its component structure, layout, visual styles, interactions, motion, and responsive behavior. Identify approved design values, measurements, and unresolved details. Treat example content in screenshots as illustrative unless the user makes it a requirement.
+- Keep design and implementation within the authorized scope. When updating an existing interface, preserve its required behavior and reuse the existing interaction logic where it meets the design.
+- Verify the running build against the design at supported sizes and states. Use real content and input to check affected interactions, including focus, keyboard behavior, and overflow where relevant. Report measured deviations and any unverified behavior.
+
 ## Git and Local Writes
 
 - Project work must stay within the Git and local write scopes authorized for the task. The assistant must not add approval thresholds on its own, narrow the deployment scope authorized by the user, or disable official features without authorization. Treating self-added restrictions as project requirements constitutes overreach and delivery acceptance failure.
@@ -19,7 +25,7 @@ When a project provides additional standards, list their document paths and appl
 ## Testing Operations
 
 1. Before testing a new version, verify that the running instances and components exercised by the test are the intended versions. If older instances could receive test requests, share the same runtime directory, or otherwise affect the results, stop or isolate those instances according to the project's procedure. Confirm the interference has been removed before testing.
-2. When verifying button actions and frontend logic, preferentially call the reserved test interfaces directly. When verifying behavior that depends on actual mouse or keyboard input, such as whether keyboard input gets stuck, use ComputerUse operations for acceptance.
+2. Use available test interfaces for application logic. For behavior that depends on actual pointer or keyboard input, verify it through the running interface with the project's UI testing tools.
 3. Follow [CODE_STANDARDS.md](CODE_STANDARDS.md) for the language and commenting requirements of project-level test and tool scripts, including temporary acceptance scripts.
 
 ## Disk Quota
@@ -28,6 +34,8 @@ When a project sets a disk quota, it defines the quota, the directory tree to me
 
 Before starting and before completing each task in a project with a quota, measure and record the free space on the volume used for the work, the project's measured usage, and the space available to the project. Available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero.
 
-When working on Windows, choose command-line tools in this order: WSL.exe > git bash > powershell.
-
 When the quota is exceeded, clean up redundant files confirmed to be regenerable for the task or project, then measure again. Before cleaning, verify the absolute paths and purpose of the files. Preserve source code, project documentation, Git history, and user data. If the project still exceeds the quota, record the remaining usage and any other items that can be cleaned up.
+
+## Windows Tooling
+
+Prefer WSL for shell operations on Windows files when it supports the task. Use native Windows tools for operations that depend on Windows APIs, services, devices, or shell semantics. If WSL is unavailable or unsuitable, use the narrowest suitable alternative.
