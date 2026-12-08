@@ -36,8 +36,8 @@ python standards/tools/scan_structure.py path/to/project
 
 ## 确认与修复
 
-扫描完成后，按[编码规范](../CODE_STANDARDS.md)第 5 条核对报告、修复确认的问题并复验。
+扫描完成后，按[编码规范](CODE_STANDARDS.md)第 5 条核对报告、修复确认的问题并复验。
 
 ## 维护
 
-语法提取由 `syntax.py` 负责，统一判定由 `rules.py` 负责。[编码规范](../CODE_STANDARDS.md) 有可程序审查的新增或修改时，须在同一变更中同步判定规则和相关验收样例。
+语法提取由 `syntax.py` 负责，统一判定由 `rules.py` 负责。[编码规范](CODE_STANDARDS.md) 有可程序审查的新增或修改时，须在同一变更中同步判定规则和相关验收样例。

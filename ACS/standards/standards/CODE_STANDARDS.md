@@ -6,6 +6,8 @@
 4. Commit code changes to the branch that owns them and follow the [project Git rules](../AGENTS.md).
 5. Use fast development mode. When the user has not declared a stop between phases, pause to report only after completing code writing for all phases. Follow Article 15 for tasks involving multiple new features. Complete each round of acceptance corrections before re-verifying the results together.
 
+   When adding, changing, or removing a coding rule that the structure scanner can check, update the scanner's checks, any affected syntax extraction, and the relevant acceptance cases in the same change. Run those cases to verify that the scanner follows the revised rule.
+
    After a code structure scan, inspect the reported files and lines and check the findings against the applicable rules. Manually review results that the report cannot settle. Fix confirmed structural issues within the task scope, then rerun the scan and verify the affected behavior.
 
 6. Store adjustable settings and assets in the project's configuration or resource mechanisms. Fixed contracts such as protocol fields, protocol values, algorithm constants, configuration entry points, and build conventions may remain in source code. When the project supports runtime reload, parse and validate candidate settings before applying them. Keep the current settings on failure and follow the project's policy for work already in progress.

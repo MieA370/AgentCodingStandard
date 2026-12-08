@@ -36,8 +36,8 @@ Patterns use forward slashes and are case-sensitive, relative to the scan root. 
 
 ## Confirm and fix findings
 
-After scanning, review the report, fix confirmed issues, and verify the corrections according to Article 5. [Coding standards](../CODE_STANDARDS.md)
+After scanning, review the report, fix confirmed issues, and verify the corrections according to Article 5. `standards/CODE_STANDARDS.md`
 
 ## Maintain the rules
 
-`syntax.py` extracts syntax and `rules.py` applies the shared checks. Update the checks and relevant acceptance cases in the same change whenever the [coding standards](../CODE_STANDARDS.md) add or modify a rule the tool can check.
+`syntax.py` extracts syntax and `rules.py` applies the shared checks. Update the checks and relevant acceptance cases in the same change whenever the `standards/CODE_STANDARDS.md` add or modify a rule the tool can check.

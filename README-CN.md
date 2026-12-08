@@ -2,40 +2,49 @@
 
 [English](README.md)
 
-ACS 提供可追加到项目 Agent 指令中的工作规范和编码规范。本仓库在 `ACS/` 下提供中英文两套发布模板。
+ACS 为项目提供英文工作规范和编码规范，并提供可选的中文对照文档。
 
 ## 安装部署流程
 
-### 首次接入
+首次部署必须按顺序完成第 1 至第 3 阶段。升级已有部署时执行第 4 阶段。
 
-1. 选择一种语言，从准备采用的 Git 标签或提交获取模板。规范和工具使用同一个版本。[中文模板与阅读索引](ACS/CN/AGENTS.md)
-2. 读取目标项目已有的规则和设置。将所选模板 `standards/` 下的 `CODE_STANDARDS.md`、`FRONTEND_STANDARDS.md` 和 `PROJECT_SETTINGS.md` 复制到目标项目的相同路径。已有同名文档时，合入 ACS 规范并保留项目自有内容。目标项目缺少标记文件时，将所选模板的 `ACS_PROJECT.json` 复制到该目录。
-3. 目标项目根目录已有 `AGENTS.md` 时，完整保留原内容，在文件末尾空一行后追加所选模板。连同 `BEGIN ACS` 和 `END ACS` 注释一起追加，方便后续定位和更新。仅当目标项目根目录没有 `AGENTS.md` 时，才使用所选模板新建该文件。
-4. 将 [scan_disk_space.py](ACS/tools/scan_disk_space.py) 复制到目标项目的 `standards/tools/`。这是必备脚本，使用 Python 3.11 或以上版本，无需安装第三方依赖。
-5. 按下文初始化目标项目的标记文件并核对接入结果。
+### 1. 安装文件并建立 Git 基线
 
-### 初始化项目标记
+- **1-1** 使用 `git clone` 获取 ACS，检出目标项目准备采用的版本。规范和工具使用同一版本。
+- **1-2** 将英文 [ACS 规范区块](ACS/standards/AGENTS.md)追加到目标项目根目录的 `AGENTS.md`。完整保留原文及 ACS 的起止标签，默认追加到末尾，用户指定时可放到开头。只有目标项目没有该文件时，才用模板新建。
+- **1-3** 将 [英文规范](ACS/standards/standards/)目录里的 `CODE_STANDARDS.md`、`FRONTEND_STANDARDS.md` 和 `PROJECT_SETTINGS.md` 复制到目标项目的 `standards/`。如有同名文档，合入 ACS 规范并保留项目自有内容。询问用户是否需要中文对照。用户需要时，将 [CN 译文目录](ACS/standards/standards/CN/)复制为目标项目的 `standards/CN/`，实际执行仍以英文规范为准。
+- **1-4** 从公共工具目录将 `ACS_Init.py`、`disk_project.py`、`scan_disk_space.py` 和 `watch_disk_quota.py` 复制到目标项目的 `standards/tools/`。代码结构审查工具也必须安装，将 `scan_structure.py`、`facts.py`、`rules.py`、`syntax.py`、`requirements.txt` 和工具的 `README.md` 复制到同一目录。[公共工具](ACS/standards/tools/) · [中文工具对照](ACS/standards/standards/CN/STRUCTURE_REVIEW.md)
+- **1-5** 使用 Python 3.11 或更高版本，从目标项目根目录执行 `python -m pip install -r standards/tools/requirements.txt`，安装代码结构审查工具的依赖。
+- **1-6** 检查目标项目的 Git 状态。已有仓库时沿用原有历史。没有仓库时执行 `git init`，依据项目收录规则检查暂存范围，将项目现有内容和部署的 ACS 文件提交为基线。
 
-1. 即使用户没有单独交代，LLM 也必须主动获取各字段的数据并写入目标项目的 `standards/ACS_PROJECT.json`。确认实际采用的 ACS 仓库和版本，查阅目标项目现有设置，沿用仍适用的值。[字段数据来源](ACS/CN/standards/PROJECT_SETTINGS.md#标记字段的数据来源)
-2. 在目标项目根目录运行磁盘空间扫描，获取工作卷可用字节数和工作区已占用字节数。默认范围的命令如下。项目自定义统计范围时，按配置传入工作区根目录和计入、排除的路径。[磁盘空间扫描](ACS/CN/standards/PROJECT_SETTINGS.md#磁盘空间扫描)
+### 2. 初始化并启动监听
 
-   ```sh
-   python standards/tools/scan_disk_space.py
-   ```
+- **2-1** 从目标项目根目录运行初始化脚本，`--source` 填写刚才检出的 ACS 源目录。
 
-3. 有项目配额时采用项目配额。项目未给出时，主动查询工作区或文件系统配额，并用实测读数计算。所需读数无法获得时，以整数字节写入项目预计总占用，来源填 `estimate`，记录估算依据后完成初始化。[配额获取流程](ACS/CN/standards/PROJECT_SETTINGS.md#主动获取磁盘配额)
-4. 重新读取并解析保存的 JSON，核对规范来源与版本、数字配额及其来源、计量范围和记录位置。单值字段必须有值，JSON 中禁止 `null`。发布模板使用空字符串和空数组占位，实际值填写到目标项目的副本中。[发布用标记模板](ACS/CN/standards/ACS_PROJECT.json)
-5. 核对追加的 ACS 规范段落能否链接到已接入的标记文件和所选语言的规范，并检查必备脚本是否已安装及运行。
+  ```sh
+  python standards/tools/ACS_Init.py --source "<ACS 检出目录>" --lang cn
+  ```
 
-### 升级已有部署
+  脚本先输出系统及磁盘可用空间，然后等待输入。首次默认配额为 16 GiB，回车接受或输入如 `24 GiB`。即使磁盘读取失败，仍填写并保存配额。脚本生成目标项目本机的 `standards/ACS_PROJECT.json`，记录采用版本、配额、计入和排除范围及警戒线。
 
-对照已采用的版本和准备接入的版本，更新已安装的规范和磁盘空间扫描脚本，并同步 `BEGIN ACS` 和 `END ACS` 注释之间的内容。保留项目专用规则、文档和设置。旧版没有这两个注释时，先确认已有 ACS 规范的范围再更新。项目尚未包含 ACS 规范时，按首次接入步骤追加或新建。按标记初始化步骤重新扫描、更新采用的版本并核对接入结果。
+- **2-2** 初始化成功后，从目标项目根目录执行下列命令，确保磁盘监听正在运行。命令先检查当前项目的监听状态，已运行就复用，只有未运行时才启动。后续每次任务开始前也按英文 `AGENTS.md` 使用同一命令。[磁盘配额与监听设置](ACS/standards/standards/CN/PROJECT_SETTINGS.md)
 
-### 安装可选的代码结构审查工具
+  ```sh
+  python standards/tools/watch_disk_quota.py ensure-running
+  ```
 
-1. 将 `scan_structure.py`、`facts.py`、`rules.py`、`syntax.py` 和 `requirements.txt` 从 [`ACS/tools/`](ACS/tools/) 复制到目标项目的 `standards/tools/`，再复制同语言的工具说明。[中文工具说明](ACS/CN/standards/tools/README.md)
-2. 使用 Python 3.11 或以上版本，在目标项目根目录安装依赖，然后按已复制的工具说明运行。
+### 3. 定制项目规范并验收
 
-   ```sh
-   python -m pip install -r standards/tools/requirements.txt
-   ```
+- **3-1** 读取项目现有目录与约定，逐次询问用户是否需要项目结构规范、哪些编码条款要定制，并确认具体细节。需要结构规范时，按确认结果编写英文 `standards/PROJECT_LAYOUT.md`，并在 ACS 区块内登记。
+- **3-2** 移动目录或文件前，单独询问用户是否授权首次结构对齐。没有调整项或未获授权时，跳过目录操作。
+- **3-3** 完成对齐或跳过后，再确认要改的编码条款，并按确认结果修改。可由程序判定的条款变化时，同步结构扫描的判定规则。
+- **3-4** 核对 `AGENTS.md`、规范链接、项目标记和监听状态，确认代码结构审查工具及依赖已安装，然后实际运行项目的构建、测试或启动流程。找不到可用命令时向用户询问，成功运行并核对结果后完成验收。
+
+### 4. 升级已有部署
+
+- **4-1** 对照已采用的版本和新版本。旧版无 ACS 标签时，先确认已有 ACS 内容范围。
+- **4-2** 如果已安装磁盘监听器，从目标项目根目录执行 `python standards/tools/watch_disk_quota.py stop`。
+- **4-3** 更新英文规范、已选的中文对照和公共工具，同步 ACS 标签之间的区块并保留项目自己的内容。若旧版标记已被 Git 跟踪，用 `git rm --cached -- standards/ACS_PROJECT.json` 将其退出跟踪并保留本机文件。
+- **4-4** 按步骤 1-5 安装代码结构审查工具的依赖。
+- **4-5** 按步骤 2-1、2-2 重新初始化并启动监听。初始化沿用已有配额和统计范围。
+- **4-6** 按步骤 3-4 重新验收。

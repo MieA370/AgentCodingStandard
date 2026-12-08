@@ -32,13 +32,9 @@ Register additional task standards in this table with their reading condition, f
 
 ## Disk Quota
 
-The LLM must maintain the [ACS project marker](standards/ACS_PROJECT.json) even without a separate user request. If the marker is missing, incomplete, or stale, identify the values from the [project settings sources](standards/PROJECT_SETTINGS.md#marker-field-sources), write the marker, and read it back to verify it. Each scalar field must have a value. JSON null values are prohibited. Use the specified record location for quota readings and estimates.
+Before starting each task, run `python standards/tools/watch_disk_quota.py ensure-running` from the project root. This command checks whether the project already has a running listener. It reuses an active instance and starts one only if the listener is stopped. A `running` result confirms the listener is ready. The listener checks the workspace and updates the local `standards/ACS_PROJECT.json` and the warning in this file. [Disk quota settings](standards/PROJECT_SETTINGS.md)
 
-When the project gives no quota, the LLM must query the workspace or filesystem and measure the volume available to the task and the project's usage. Calculate the quota from those readings. If readings are unavailable, write the estimated total project usage as a whole number of bytes, record its basis, and continue. [Quota acquisition](standards/PROJECT_SETTINGS.md#obtain-a-disk-quota)
-
-The LLM must run the disk space scanner when initializing the project marker, before starting each task, and before completing it. Record the free space on the working volume, workspace usage, and the space available to the project. With measured inputs, available project space is the smaller of the free disk space and the remaining quota, with a minimum of zero. If readings are unavailable, record the missing readings and the basis of the estimate and continue. [Disk space scan](standards/PROJECT_SETTINGS.md#disk-space-scan)
-
-When the project exceeds a configured or enforced quota, clean up redundant files confirmed to be regenerable for the task or project, then measure again. Before cleaning, verify the absolute paths and purpose of the files. Preserve source code, project documentation, Git history, and user data. If the project still exceeds the quota, record the remaining usage and any other items that can be cleaned up. Refresh measured or estimated quotas when newer evidence is available.
+When the listener suggests cleanup, notify the user and record the warning. When cleanup is required, prioritize confirmed regenerable project or task files. Verify the absolute paths and file purpose before cleaning. Preserve source code, project documents, Git history, and user data. Use the listener's next reading to confirm the result and report any remaining quota issue.
 
 ## Windows Tooling
 
