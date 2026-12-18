@@ -21,7 +21,7 @@ Register additional task standards in this table with their reading condition, f
 
 - **Proactively start subagents when the conditions are met.** At the start of substantive work and when new independent work emerges, identify subtasks with clear boundaries. Where user authorization and platform rules permit, start a subagent when parallel work can shorten delivery time or independent review can improve confidence in acceptance. Handle small or tightly coupled work directly when delegation offers little benefit. Continue directly if subagents are unavailable.
 - Follow Article 23 of the [coding standards](standards/CODE_STANDARDS.md) for task assignment, write isolation, integration, and acceptance. Give each subagent the context, scope, deliverable, and acceptance criteria it needs. Continue other independent work while the subagents run. The primary agent owns integration and verifies the overall result.
-- When developing multiple new features, follow Article 15 of the [coding standards](standards/CODE_STANDARDS.md). Commit the current module before any agent begins writing the next one. Subagents may investigate later modules in parallel on a read-only basis. Test and accept all modules together after implementation is complete.
+- When a task involves multiple new features, agents may develop independent functional modules in parallel under Article 15 of the [coding standards](standards/CODE_STANDARDS.md). Commit each module separately in Git. Test and accept all modules together once development is complete for all of them.
 
 ## Git and Local Writes
 
